@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATF Follow-up Portal — GMC Anantnag</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  :root {
+    --primary-teal: #0f766e;
+    --primary-dark: #115e59;
+    --bg-gradient: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 50%, #f8fafc 100%);
+    --card-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    --border-soft: rgba(203, 213, 225, 0.7);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #1e293b;
+    min-height: 0;
+    padding-bottom: 12px;
+    overflow-x: hidden;
+  }
+
+  .app-wrapper {
+    max-width: 1140px;
+    margin: 16px auto;
+    padding: 0 12px;
+  }
+
+  /* Decorative Hero Header */
+  .hero-banner {
+    background: linear-gradient(120deg, #0f766e 0%, #0d9488 55%, #0284c7 100%);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 14px 30px -10px rgba(15, 118, 110, 0.42);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-banner::before {
+    content: "";
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.09);
+    pointer-events: none;
+  }
+  .hero-badge {
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(6px);
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .hero-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin: 0;
+    line-height: 1.25;
+  }
+  .hero-subtitle {
+    font-size: 0.85rem;
+    opacity: 0.92;
+    margin-top: 4px;
+    margin-bottom: 0;
+  }
+
+  /* KPI Stat Cards */
+  .stat-card {
+    background: #ffffff;
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 14px 10px;
+    box-shadow: var(--card-shadow);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .stat-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+  .stat-number {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #0f172a;
+  }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .c-teal { background: #ccfbf1; color: #0f766e; }
+  .c-blue { background: #e0f2fe; color: #0369a1; }
+  .c-indigo { background: #e0e7ff; color: #4338ca; }
+  .c-rose { background: #ffe4e6; color: #be123c; }
+
+  /* Glass Cards */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 18px 18px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 18px;
+  }
+
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .section-header h5 {
+    font-weight: 700;
+    font-size: 1.02rem;
+    color: #0f172a;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-header h5 i {
+    color: var(--primary-teal);
+    font-size: 1.15rem;
+  }
+
+  /* Excel Upload Zone on Front End */
+  .excel-upload-box {
+    background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
+    border: 2px dashed #14b8a6;
+    border-radius: 14px;
+    padding: 16px;
+    transition: all 0.2s ease;
+  }
+  .excel-upload-box:hover {
+    border-color: #0f766e;
+    background: linear-gradient(135deg, #ccfbf1 0%, #e0f2fe 100%);
+  }
+
+  /* Form Controls - Mobile Friendly Touch Targets */
+  .form-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #334155;
+    margin-bottom: 5px;
+  }
+  .form-control, .form-select {
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    padding: 10px 13px;
+    font-size: 16px; /* Prevents iOS auto-zoom on focus */
+    min-height: 44px;
+  }
+  .form-control:focus, .form-select:focus {
+    border-color: var(--primary-teal);
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+  }
+  .patient-highlight {
+    background: linear-gradient(90deg, #fefce8 0%, #fef9c3 100%) !important;
+    border-color: #fde047 !important;
+    font-weight: 700;
+    color: #854d0e;
+  }
+
+  /* Buttons - Mobile Touch Friendly */
+  .btn {
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 10px 16px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-sm {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+  }
+  .btn-teal {
+    background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+    border: none;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.24);
+  }
+  .btn-teal:hover {
+    background: linear-gradient(135deg, #115e59 0%, #0f766e 100%);
+    color: #fff;
+  }
+
+  /* Patient Quick Banner */
+  #patientDetails {
+    display: none;
+  }
+  .patient-banner {
+    background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%);
+    border: 1.5px solid #99f6e4;
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: #0f172a;
+    font-size: 0.88rem;
+  }
+
+  /* Tables */
+  .table thead th {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-bottom: 2px solid #cbd5e1;
+    padding: 10px 12px;
+    white-space: nowrap;
+  }
+  .table tbody td {
+    padding: 10px 12px;
+    vertical-align: middle;
+    font-size: 0.88rem;
+    border-color: #e2e8f0;
+  }
+  .due-row { background-color: #fffbeb !important; }
+  .overdue-row { background-color: #fff1f2 !important; }
+
+  .profile-card {
+    background: #ffffff;
+    border: 1.5px solid #bae6fd;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 18px;
+  }
+
+  .modal-content {
+    border: none;
+    border-radius: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .app-wrapper { margin: 24px auto; padding: 0 16px; }
+    .hero-banner { padding: 26px 32px; }
+    .hero-title { font-size: 1.55rem; }
+    .glass-card { padding: 24px 26px; }
+    .form-control, .form-select { font-size: 0.92rem; }
+  }
+
+[hidden]{display:none!important}
+.login-shell{max-width:850px;margin:32px auto 16px;display:grid;grid-template-columns:1fr 1.1fr;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 24px 65px #0f766e26;border:1px solid #d4e7e7;width:calc(100% - 28px)}
+.login-brand{background:linear-gradient(145deg,#115e59,#0f766e 60%,#0369a1);color:white;padding:42px 32px;display:flex;flex-direction:column;justify-content:center;min-height:420px}.login-emblem{width:64px;height:64px;display:grid;place-items:center;background:#ffffff24;border:1px solid #ffffff50;border-radius:18px;font-size:30px;margin-bottom:26px}.login-kicker{font-size:11px;font-weight:800;letter-spacing:1.2px}.login-brand h1{font-size:32px;font-weight:800;line-height:1.18;margin:14px 0}.login-brand p{opacity:.85}.login-brand-foot{margin-top:36px;font-size:12px;opacity:.9}.login-panel{padding:42px 32px}.login-panel h2{font-size:28px;font-weight:800;margin:10px 0 5px}.login-roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}.login-roles legend{float:none;width:auto}.role-option{position:relative;cursor:pointer}.role-option input{position:absolute;opacity:0;inset:0;cursor:pointer}.role-option span{display:flex;flex-direction:column;gap:4px;border:1.5px solid #cbd5e1;border-radius:12px;padding:13px;color:#334155}.role-option i{font-size:23px;color:#0f766e}.role-option small{font-size:11px}.role-option input:checked+span{background:#f0fdfa;border-color:#0f766e;box-shadow:0 0 0 1px #0f766e}.role-option input:focus-visible+span{outline:3px solid #0284c7}.login-password{position:relative}.login-password input{padding-right:48px}.login-password button{position:absolute;right:4px;top:3px;bottom:3px;width:42px;border:0;background:transparent;color:#475569}.login-note{text-align:center;color:#64748b;font-size:12px;margin:20px 0 0}@media(max-width:650px){.login-shell{grid-template-columns:1fr;margin-top:20px}.login-brand{min-height:0;padding:24px}.login-brand h1{font-size:24px}.login-emblem{width:44px;height:44px;font-size:23px;margin-bottom:12px}.login-brand-foot{margin-top:8px}.login-panel{padding:24px}}
+
+/* Compact visit cards and bounded, searchable history */
+.history-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;}
+.history-toolbar input{flex:1 1 220px;min-width:0;}
+.history-toolbar select{width:auto;max-width:100%;}
+.history-pager{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 0;font-size:.76rem;color:#64748b;}
+.history-pager select{width:auto;max-width:120px;}
+.history-range{margin-right:auto;font-weight:600;color:#475569;}
+.visit-card-scroll{max-height:clamp(260px,60vh,560px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 6px 3px 2px;scroll-behavior:auto;}
+.visit-card-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
+@media(min-width:992px){.visit-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.visit-history-card{display:flex;flex-direction:column;min-width:0;padding:9px 11px;background:#fff;border:1px solid #d8e4e7;border-radius:9px;box-shadow:0 1px 3px #0f172a08;overflow-wrap:anywhere;}
+.visit-card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:7px;border-bottom:1px solid #e5ecee;padding-bottom:6px;margin-bottom:6px;}
+.visit-card-date{font-weight:700;color:#0f766e;font-size:.83rem;}
+.visit-card-name{font-weight:650;color:#0f172a;font-size:.82rem;margin-top:2px;}
+.visit-card-reg,.visit-card-label{font-size:.68rem;color:#64748b;font-weight:500;}
+.visit-card-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;max-width:45%;}
+.visit-card-badges .badge{font-size:.63rem;}
+.visit-card-details{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.9fr);gap:7px;}
+.visit-card-value{font-size:.79rem;font-weight:650;color:#0f172a;margin-top:2px;line-height:1.2;}
+.visit-card-number{font-size:.98rem;font-weight:750;}
+.visit-card-next{background:#f0fdfa;border:1px solid #ccfbf1;border-radius:6px;padding:5px 7px;margin-top:7px;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;}
+.visit-card-next-date{font-size:.79rem;color:#0f766e;font-weight:700;}
+.visit-card-notes{font-size:.72rem;margin-top:5px;}
+.visit-card-notes summary{color:#475569;font-weight:600;cursor:pointer;}
+.visit-card-notes .visit-card-value{white-space:pre-wrap;margin-top:4px;}
+.visit-card-actions{display:flex;justify-content:flex-end;align-items:center;gap:5px;flex-wrap:wrap;margin-top:auto;padding-top:5px;}
+.visit-card-actions .btn{font-size:.7rem;padding:2px 6px;}
+.visit-card-empty{grid-column:1/-1;text-align:center;padding:20px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;}
+@media(max-width:460px){.visit-history-card{padding:8px;}.visit-card-header{flex-wrap:wrap;}.visit-card-badges{max-width:100%;justify-content:flex-start;}.visit-card-details{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}.visit-card-medicine{grid-column:1/-1;}.history-toolbar input{flex-basis:100%;}.history-range{flex-basis:100%;}}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<style>
+/* Responsive layout with compact spacing. */
+body { background-attachment: scroll; }
+html { height: auto; }
+.app-wrapper { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<main id="staffLogin" class="login-shell">
+<section class="login-brand"><div class="login-emblem"><i class="bi bi-hospital"></i></div><div class="login-kicker">SKIMS MEDICAL COLLEGE · SRINAGAR</div><h1>Addiction Treatment Facility</h1><p>Department of Psychiatry</p><div class="login-brand-foot"><i class="bi bi-shield-lock"></i> Authorized clinical staff only</div></section>
+<section class="login-panel"><span class="login-kicker text-success">STAFF ACCESS</span><h2>Welcome back</h2><p class="text-muted">Select your role to continue.</p>
+<form id="staffLoginForm"><fieldset class="login-roles"><legend class="form-label">Login as</legend><label class="role-option"><input type="radio" name="loginRole" value="admin" required><span><i class="bi bi-shield-check"></i><strong>Admin</strong><small>Administration</small></span></label><label class="role-option"><input type="radio" name="loginRole" value="nurse" required checked><span><i class="bi bi-heart-pulse"></i><strong>Nurse</strong><small>Clinical follow-up</small></span></label></fieldset>
+<label class="form-label mt-4" for="staffEmail">Staff email</label><input id="staffEmail" type="email" class="form-control" required autocomplete="username" placeholder="name@hospital.org"><label class="form-label mt-3" for="staffPassword">Password</label><div class="login-password"><input id="staffPassword" type="password" class="form-control" required autocomplete="current-password" placeholder="Enter your password"><button type="button" id="togglePassword" aria-label="Show password"><i class="bi bi-eye"></i></button></div><p id="loginError" class="text-danger small mt-2" role="alert"></p><button class="btn btn-teal w-100" type="submit"><i class="bi bi-box-arrow-in-right"></i> Sign in</button></form><p class="login-note"><i class="bi bi-info-circle"></i> Secure staff access</p></section></main>
+<div class="app-wrapper" id="staffApp" hidden><div class="d-flex justify-content-end align-items-center gap-2 mb-2"><span id="staffBadge" class="badge bg-dark"></span><button id="staffLogout" class="btn btn-sm btn-outline-secondary">Logout</button></div>
+
+  <!-- Decorative Header Banner -->
+  <div class="hero-banner">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
+      <div>
+        <div class="hero-badge"><i class="bi bi-hospital"></i> Department of Psychiatry &bull; SKIMS Medical College (SKIMS MC) SRINAGAR</div>
+        <h1 class="hero-title">Addiction Treatment Facility (ATF)</h1>
+        <p class="hero-subtitle">Outpatient Follow-up </p>
+      </div>
+      <div>
+        <span class="badge bg-white text-dark px-3 py-2 rounded-pill shadow-sm fw-semibold">
+          <i class="bi bi-calendar3 text-success me-1"></i> <span id="headerDateBadge">Active Session</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard KPI Cards (4 Full-Width Cards) -->
+  <div class="row g-2 g-md-3 mb-3">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon c-teal"><i class="bi bi-people-fill"></i></div>
+        <div id="statPatients" class="stat-number">0</div>
+        <div class="stat-label">Patients</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon c-blue"><i class="bi bi-clipboard2-check-fill"></i></div>
+        <div id="statFollowups" class="stat-number">0</div>
+        <div class="stat-label">Total Visits</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon c-indigo"><i class="bi bi-calendar-event-fill"></i></div>
+        <div id="statMonth" class="stat-number">0</div>
+        <div class="stat-label">This Month</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon c-rose"><i class="bi bi-exclamation-circle-fill"></i></div>
+        <div id="statPending" class="stat-number">0</div>
+        <div class="stat-label">Overdue</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Patient Lookup & Follow-up Registration Card -->
+  <div class="glass-card">
+    <div class="section-header">
+      <h5><i class="bi bi-person-plus-fill"></i> Patient Follow-up Registration</h5>
+      <div id="adminPatientActions" class="d-flex flex-wrap gap-1">
+        <button id="importPatientsBtn" type="button" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-excel"></i> Import Excel</button>
+        <button id="patientTemplateBtn" type="button" class="btn btn-outline-secondary btn-sm" title="Download blank CSV import template"><i class="bi bi-download"></i> Template</button>
+        <button id="addPatientBtn" type="button" class="btn btn-success btn-sm"><i class="bi bi-plus-circle"></i> Add Patient</button>
+        <input id="patientImportFile" type="file" accept=".xlsx,.csv" hidden>
+      </div>
+    </div>
+    <div id="patientImportStatus" class="small text-muted mb-2" role="status" aria-live="polite"></div>
+
+    <form id="followupForm">
+      <!-- Search Bar -->
+      <div class="row g-2 mb-3 align-items-center">
+        <div class="col-12 col-md-8">
+          <input id="regSearch" type="text" class="form-control" placeholder="Enter ATF Registration No. (e.g. 00001/2026)" autocomplete="off">
+        </div>
+        <div class="col-12 col-md-4 d-grid">
+          <button id="getInfo" type="button" class="btn btn-teal">
+            <i class="bi bi-search"></i> Get Patient Info
+          </button>
+        </div>
+      </div>
+
+      <!-- Patient Found Banner -->
+      <div id="patientDetails" class="mb-3">
+        <div class="patient-banner d-flex flex-wrap flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
+          <div><i class="bi bi-check-circle-fill text-success me-1"></i><strong>Patient:</strong> <span id="detailName" class="fw-bold text-primary"></span> <span id="detailFather" class="text-muted small"></span></div>
+          <div><strong>Reg. No.:</strong> <span id="detailReg" class="badge bg-dark"></span></div>
+          <div><strong>Address:</strong> <span id="detailAddress"></span></div>
+          <div><strong>Phone:</strong> <span id="detailPhone"></span></div>
+          <div><strong>Last Visit:</strong> <span id="detailLastDate" class="text-muted fw-semibold"></span></div>
+          <button type="button" id="patientVisitCount" class="btn btn-sm btn-outline-primary" aria-label="View patient follow-up history"><i class="bi bi-clock-history"></i> 0 Follow-ups</button>
+        </div>
+        <div id="earlyFollowupAlert" class="alert alert-warning border-warning py-2 mt-2 mb-0" role="status" aria-live="polite" hidden>
+          <div class="fw-bold"><i class="bi bi-calendar-event me-1"></i> Early Follow-up Visit</div>
+          <div id="earlyFollowupMessage">This patient has arrived before the scheduled follow-up date. The scheduled follow-up is on <strong id="earlyFollowupScheduledDate"></strong>.</div>
+        </div>
+      </div>
+
+      <!-- Mobile-First Form Grid -->
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-md-4">
+          <label class="form-label">ATF Reg No.</label>
+          <input id="regNo" type="text" class="form-control bg-light" readonly placeholder="Auto-filled">
+        </div>
+        <div class="col-12 col-md-8">
+          <label class="form-label">Patient Name</label>
+          <input id="patientName" type="text" class="form-control patient-highlight" readonly placeholder="Search registration number above">
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-md-3">
+          <label class="form-label">Follow-up Date</label>
+          <input id="followDate" type="date" class="form-control">
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label" for="prescribedMedicine">Prescribed Medicine <span class="text-danger">*</span></label>
+          <select id="prescribedMedicine" class="form-select" required>
+            <option value="">-- Select Medicine --</option>
+            <option value="Buprenorphine &amp; Naloxone">Buprenorphine &amp; Naloxone</option>
+            <option value="Buprenorphine 2mg">Buprenorphine 2mg</option>
+            <option value="Naltrexone 50mg">Naltrexone 50mg</option>
+            <option value="Buprenorphine 0.4mg">Buprenorphine 0.4mg</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label" for="tabletsTaken">Tablets Taken <span class="text-danger">*</span></label>
+          <input id="tabletsTaken" required type="number" step="0.5" min="0.5" class="form-control" placeholder="e.g. 14">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="dailyDosage">Dosage (Tabs/Day) <span class="text-danger">*</span></label>
+          <input id="dailyDosage" required type="number" step="0.5" min="0.5" class="form-control" placeholder="e.g. 2 or 4">
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3 align-items-start">
+        <div class="col-12 col-md-4">
+          <label class="form-label">Next Follow-up Date <span class="badge bg-info-subtle text-dark border border-info-subtle ms-1" style="font-size:0.7rem;">Auto &bull; Editable</span></label>
+          <input id="nextFollowDate" type="date" class="form-control">
+          <div id="sundayWarning" class="mt-1 small fw-bold text-danger" style="display:none;"></div>
+        </div>
+        <div class="col-12 col-md-8">
+          <label class="form-label">Doctor Advised / Clinical Notes</label>
+          <textarea id="advice" class="form-control" rows="2" placeholder="Enter doctor advice or prescription notes here..."></textarea>
+        </div>
+      </div>
+
+
+
+      <!-- Action Bar -->
+      <div class="d-grid d-md-flex flex-wrap gap-2 pt-2 border-top">
+        <button type="submit" class="btn btn-teal px-4">
+          <i class="bi bi-check2-circle"></i> Register Follow-up
+        </button>
+        <button type="button" id="listBtn" class="btn btn-outline-primary px-4">
+          <i class="bi bi-list-ul"></i> Follow-up History List
+        </button>
+      </div>
+    </form>
+  </div>
+
+
+
+  <!-- Due Today Panel -->
+  <div id="dueTodayPanel" class="glass-card border-warning" style="display:none; border-left: 5px solid #f59e0b;">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h5 class="mb-0 fw-bold text-warning-emphasis fs-6">
+        <i class="bi bi-bell-fill text-warning me-2"></i> Today's Due Follow-ups
+        <span id="dueTodayCount" class="badge bg-warning text-dark ms-2 rounded-pill">0</span>
+      </h5>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-bordered mb-0">
+        <thead>
+          <tr><th>Patient</th><th>Reg No.</th><th>Date</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody id="dueTodayTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Overdue Panel -->
+  <div id="overduePanel" class="glass-card border-danger" style="display:none; border-left: 5px solid #ef4444;">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h5 class="mb-0 fw-bold text-danger fs-6">
+        <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i> Overdue Follow-ups
+        <span id="overdueCount" class="badge bg-danger ms-2 rounded-pill">0</span>
+      </h5>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-bordered mb-0">
+        <thead>
+          <tr><th>Patient</th><th>Reg No.</th><th>Due Date</th><th>Overdue</th><th>Action</th></tr>
+        </thead>
+        <tbody id="overdueTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Follow-up History — individual visit cards -->
+  <div class="glass-card" id="historyCard">
+    <div class="section-header">
+      <h5><i class="bi bi-clock-history"></i> Follow-up History <span id="historyRecordCount" class="badge bg-light text-secondary border ms-1">0 Records</span></h5>
+      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="renderHistory(null,true)">
+        <i class="bi bi-people"></i> All Patients
+      </button>
+    </div>
+    <div class="history-toolbar">
+      <input id="historySearch" type="search" class="form-control form-control-sm" placeholder="Search date, medicine, patient or registration no." aria-label="Search follow-up history">
+      <select id="historyPageSize" class="form-select form-select-sm" aria-label="Visits per page">
+        <option value="8">8 per page</option><option value="20">20 per page</option><option value="50">50 per page</option><option value="all">All visits</option>
+      </select>
+      <button type="button" id="historyViewAll" class="btn btn-sm btn-outline-primary">View All Visits</button>
+    </div>
+    <div class="history-pager" aria-label="History pagination">
+      <span class="history-range" id="historyRange" aria-live="polite">0 visits</span>
+      <button type="button" id="historyFirst" class="btn btn-sm btn-outline-secondary" title="First page" aria-label="First page">«</button>
+      <button type="button" id="historyPrev" class="btn btn-sm btn-outline-secondary" title="Previous page" aria-label="Previous page">‹</button>
+      <select id="historyPageSelect" class="form-select form-select-sm" aria-label="Jump to page"><option value="1">Page 1</option></select>
+      <button type="button" id="historyNext" class="btn btn-sm btn-outline-secondary" title="Next page" aria-label="Next page">›</button>
+      <button type="button" id="historyLast" class="btn btn-sm btn-outline-secondary" title="Last page" aria-label="Last page">»</button>
+    </div>
+    <div class="visit-card-scroll" id="historyScroll" tabindex="0" aria-label="Follow-up visit cards">
+      <div id="followupTable" class="visit-card-grid">
+        <div class="visit-card-empty text-muted">No follow-up records available</div>
+      </div>
+    </div>
+  </div>
+
+<!-- Developer Credit Footer -->
+  <footer class="text-center mt-4 mb-2">
+    <div class="d-inline-flex flex-wrap justify-content-center align-items-center gap-1 px-4 py-2 rounded-pill bg-white border shadow-sm" style="border-color: rgba(15, 118, 110, 0.25) !important;">
+      <i class="bi bi-code-slash me-1" style="color: #0f766e;"></i>
+      <span class="small text-muted">Developed and Designed by</span>
+      <span class="small fw-bold text-dark">Data Manager ATF, SKIMS, Mr. IRFAN MANZOOR</span>
+    </div>
+  </footer>
+
+</div>
+
+
+
+<!-- Add/Edit Patient Modal -->
+<div class="modal fade" id="patientModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-light">
+        <h5 id="patientModalTitle" class="modal-title fw-bold"><i class="bi bi-person-plus text-success me-2"></i>Add New Patient</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editOriginalReg">
+        <label class="form-label">Registration Number</label>
+        <input id="newPatientReg" class="form-control mb-3" placeholder="e.g. 00001/2026">
+        <label class="form-label">Patient Name</label>
+        <input id="newPatientName" class="form-control mb-2" placeholder="Enter full name">
+        <label class="form-label" for="newPatientFather">S/O</label>
+        <input id="newPatientFather" class="form-control mb-2" placeholder="Father / guardian name">
+        <label class="form-label" for="newPatientAddress">Address</label>
+        <input id="newPatientAddress" class="form-control mb-2" placeholder="Address">
+        <label class="form-label" for="newPatientPhone">Phone No.</label>
+        <input id="newPatientPhone" type="tel" class="form-control" placeholder="Phone number">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button id="savePatientBtn" type="button" class="btn btn-success">Save Patient</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="visitEditModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><form id="visitEditForm"><div class="modal-header"><h5 class="modal-title">Edit Follow-up</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><p id="editVisitPatient" class="fw-bold"></p><label class="form-label" for="editDate">Visit Date</label><input type="date" id="editDate" class="form-control mb-2" required><label class="form-label" for="editMedicine">Prescribed Medicine <span class="text-danger">*</span></label><select id="editMedicine" class="form-select mb-2" required></select><label class="form-label" for="editTabs">Tablets Taken <span class="text-danger">*</span></label><input type="number" min="0.5" step="0.5" id="editTabs" class="form-control mb-2" required><label class="form-label" for="editDose">Dosage (Tabs/Day) <span class="text-danger">*</span></label><input type="number" min="0.5" step="0.5" id="editDose" class="form-control mb-2" required><label class="form-label" for="editNext">Next Follow-up Date (Auto / Editable)</label><input type="date" id="editNext" class="form-control mb-2"><div id="editWarning" class="text-danger small"></div><label class="form-label" for="editAdvice">Doctor Advised</label><textarea id="editAdvice" class="form-control" rows="2"></textarea></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-teal">Save Changes</button></div></form></div></div></div>
+<!-- Morning Due Popup Modal -->
+<div class="modal fade" id="morningDueModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-warning text-dark">
+        <h5 class="modal-title fw-bold"><i class="bi bi-bell-fill me-2"></i>Today's Follow-up Patients</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-2 fw-semibold">The following patients are scheduled for follow-up today:</p>
+        <ul id="morningDueList" class="list-group"></ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-teal" data-bs-dismiss="modal">OK, Got It</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+<!-- original application logic moved to src/main.js -->
+
+</body>
+</html>
