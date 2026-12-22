@@ -402,6 +402,37 @@
 .medicine-report-details{padding:12px 14px 10px;border-top:1px solid #d9eeeb}
 @media(max-width:420px){.medicine-report-toggle{gap:7px;padding:9px}.medicine-report-live{display:none}.medicine-report-title strong{font-size:12px}.medicine-report-total{padding:3px 6px}}
 
+
+/* Extra-compact KPI tiles */
+.dashboard-kpis .stat-card{
+  min-height:68px!important;
+  height:68px!important;
+  padding:7px 4px!important;
+  border-radius:10px!important;
+  box-shadow:0 2px 8px rgba(15,40,55,.045)!important;
+  gap:0;
+}
+.dashboard-kpis .stat-icon{
+  width:23px!important;height:23px!important;
+  min-width:23px;border-radius:7px!important;
+  font-size:11px!important;margin:0 0 3px!important;
+}
+.dashboard-kpis .stat-number{
+  font-size:17px!important;line-height:1!important;
+  letter-spacing:-.2px!important;
+}
+.dashboard-kpis .stat-label{
+  font-size:8px!important;line-height:1.1!important;
+  margin-top:3px!important;letter-spacing:.15px!important;
+}
+.dashboard-kpis{--bs-gutter-y:6px}
+@media(max-width:575.98px){
+  .dashboard-kpis .stat-card{min-height:64px!important;height:64px!important}
+  .dashboard-kpis .stat-icon{width:21px!important;height:21px!important;font-size:10px!important}
+  .dashboard-kpis .stat-number{font-size:16px!important}
+  .dashboard-kpis .stat-label{font-size:7px!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <style>
