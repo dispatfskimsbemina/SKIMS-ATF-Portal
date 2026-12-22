@@ -318,6 +318,30 @@
 .visit-card-empty{grid-column:1/-1;text-align:center;padding:20px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;}
 @media(max-width:460px){.visit-history-card{padding:8px;}.visit-card-header{flex-wrap:wrap;}.visit-card-badges{max-width:100%;justify-content:flex-start;}.visit-card-details{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}.visit-card-medicine{grid-column:1/-1;}.history-toolbar input{flex-basis:100%;}.history-range{flex-basis:100%;}}
 
+
+/* Decorative dashboard medicine summary */
+.medicine-report-card{padding:16px 17px!important;border:1px solid #cde7e4!important;border-radius:18px!important;background:linear-gradient(155deg,#ffffff 0%,#f0fdfa 100%)!important;box-shadow:0 10px 28px rgba(15,118,110,.09)!important;position:relative;overflow:hidden}
+.medicine-report-card:before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#0f766e,#38bdf8,#a7f3d0)}
+.medicine-report-heading{display:flex;align-items:center;gap:10px;margin:2px 0 14px;padding-bottom:11px;border-bottom:1px solid #d9eeeb}
+.medicine-report-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#0f766e,#0891b2);color:#fff;font-size:20px;box-shadow:0 5px 12px #0f766e30}
+.medicine-report-eyebrow{font-size:9px;font-weight:800;letter-spacing:1.25px;color:#0f766e;margin-bottom:2px}
+.medicine-report-heading h5{font-size:15px;font-weight:800;color:#134e4a}
+.medicine-report-live{margin-left:auto;white-space:nowrap;font-size:10px;font-weight:700;color:#0f766e;background:#ccfbf1;border:1px solid #99f6e4;border-radius:20px;padding:4px 7px}
+.medicine-report-live i{font-size:6px;vertical-align:2px;margin-right:3px}
+.medicine-report-card .form-label{font-weight:700;color:#47636a;font-size:11px!important}
+.medicine-report-card .form-control{border-color:#cfe3e1;background:#fff;border-radius:9px}
+.medicine-report-card .btn-teal{border-radius:9px;font-weight:700;box-shadow:0 3px 8px #0f766e20}
+.medicine-total-chip{display:flex;flex-direction:column;align-items:flex-end;background:#e0f2fe;border:1px solid #bae6fd;border-radius:10px;padding:5px 9px;color:#075985;line-height:1.1}
+.medicine-total-chip span{font-size:9px;font-weight:700;letter-spacing:.3px}
+.medicine-total-chip strong{font-size:21px;font-weight:850;color:#0c4a6e}
+.medicine-report-table-wrap{border:1px solid #d8e9e7;border-radius:10px;background:#fff}
+.medicine-report-card table{font-size:11px;margin:0;white-space:normal}
+.medicine-report-card table th{font-size:10px;letter-spacing:.2px;color:#315c5b;background:#e8f5f3;border-bottom:1px solid #cfe5e2;padding:7px 6px}
+.medicine-report-card table td{padding:7px 6px;vertical-align:middle;color:#334155}
+.medicine-report-card table tbody tr:nth-child(even){background:#f7fbfa}
+.medicine-report-card p{font-size:10px!important;color:#647c80!important}
+@media(max-width:991.98px){.medicine-report-card{margin-top:2px}.medicine-report-card table{font-size:12px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <style>
@@ -354,19 +378,21 @@ html { height: auto; }
 
   <!-- Upper Dashboard: compact Daily Medicine Count beside KPI cards -->
   <div class="row g-2 mb-3">
-    <div class="col-12 col-lg-9">
-      <div class="row g-2 g-md-3">
-        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon c-teal"><i class="bi bi-people-fill"></i></div><div id="statPatients" class="stat-number">0</div><div class="stat-label">Patients</div></div></div>
+    <div class="col-12 col-lg-8">
+      <div class="row g-2 g-md-3 h-100">
+        <div class="col-6 col-md-6"><div class="stat-card"><div class="stat-icon c-teal"><i class="bi bi-people-fill"></i></div><div id="statPatients" class="stat-number">0</div><div class="stat-label">Patients</div></div></div>
         <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon c-blue"><i class="bi bi-clipboard2-check-fill"></i></div><div id="statFollowups" class="stat-number">0</div><div class="stat-label">Total Visits</div></div></div>
         <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon c-indigo"><i class="bi bi-calendar-event-fill"></i></div><div id="statMonth" class="stat-number">0</div><div class="stat-label">This Month</div></div></div>
         <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon c-rose"><i class="bi bi-exclamation-circle-fill"></i></div><div id="statPending" class="stat-number">0</div><div class="stat-label">Overdue</div></div></div>
       </div>
     </div>
-    <div class="col-12 col-lg-3">
+    <div class="col-12 col-lg-4">
       <!-- Compact Daily Medicine Count Report -->
-      <div class="glass-card h-100" id="medicineReportCard">
-        <div class="section-header mb-2">
-          <h5 class="mb-0"><i class="bi bi-capsule-pill"></i> Daily Medicine Count</h5>
+      <div class="glass-card h-100 medicine-report-card" id="medicineReportCard">
+        <div class="medicine-report-heading">
+          <div class="medicine-report-icon"><i class="bi bi-capsule-pill"></i></div>
+          <div><div class="medicine-report-eyebrow">DISPENSING SUMMARY</div><h5 class="mb-0">Daily Medicine Count</h5></div>
+          <span class="medicine-report-live"><i class="bi bi-circle-fill"></i> Live</span>
         </div>
         <div class="row g-2 mb-2">
           <div class="col-6">
@@ -380,13 +406,11 @@ html { height: auto; }
           <div class="col-7 d-grid">
             <button type="button" id="medicineReportApply" class="btn btn-sm btn-teal"><i class="bi bi-filter"></i> Show</button>
           </div>
-          <div class="col-5 text-end align-self-center">
-            <span class="small text-muted">Total</span>
-            <strong id="medicineReportTotal" class="d-block">0</strong>
-            <span class="small text-muted">tablets</span>
+          <div class="col-5 align-self-center">
+            <div class="medicine-total-chip"><span>Total tablets</span><strong id="medicineReportTotal">0</strong></div>
           </div>
         </div>
-        <div class="table-responsive" style="max-height:300px; overflow:auto;">
+        <div class="table-responsive medicine-report-table-wrap" style="max-height:260px; overflow:auto;">
           <table class="table table-sm table-bordered table-hover mb-0">
             <thead class="table-light"><tr><th>Date</th><th>Medicine</th><th>Visits</th><th class="text-end">Tabs</th></tr></thead>
             <tbody id="medicineReportTable"><tr><td colspan="4" class="text-center text-muted">No medicine records for selected dates.</td></tr></tbody>
