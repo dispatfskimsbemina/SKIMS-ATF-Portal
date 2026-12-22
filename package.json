@@ -1,0 +1,20 @@
+{
+  "name": "skims-atf-followup-portal",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node tests/regression.cjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.57.0",
+    "bootstrap": "^5.3.8",
+    "bootstrap-icons": "^1.13.1"
+  },
+  "devDependencies": {
+    "vite": "^7.1.12"
+  }
+}
