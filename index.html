@@ -528,6 +528,37 @@ html { height: auto; }
     </div>
   </div>
 
+  <!-- Daily Medicine Count Report -->
+  <div class="glass-card" id="medicineReportCard">
+    <div class="section-header">
+      <h5><i class="bi bi-capsule-pill"></i> Daily Medicine Count</h5>
+      <span class="small text-muted">Date-wise &amp; medicine-wise dispensing summary</span>
+    </div>
+    <div class="row g-2 align-items-end mb-3">
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="medicineReportFrom">From Date</label>
+        <input type="date" id="medicineReportFrom" class="form-control">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="medicineReportTo">To Date</label>
+        <input type="date" id="medicineReportTo" class="form-control">
+      </div>
+      <div class="col-12 col-md-3 d-grid">
+        <button type="button" id="medicineReportApply" class="btn btn-teal"><i class="bi bi-filter"></i> Show Report</button>
+      </div>
+      <div class="col-12 col-md-3 text-md-end">
+        <span class="small text-muted">Total tablets: </span><strong id="medicineReportTotal">0</strong>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover mb-0">
+        <thead><tr><th>Date</th><th>Medicine</th><th>Patients / Visits</th><th>Total Tablets</th></tr></thead>
+        <tbody id="medicineReportTable"><tr><td colspan="4" class="text-center text-muted">No medicine records for selected dates.</td></tr></tbody>
+      </table>
+    </div>
+    <p class="small text-muted mt-2 mb-0">Count is calculated from the “Tablets Taken” value saved in each follow-up record.</p>
+  </div>
+
   <!-- Follow-up History — individual visit cards -->
   <div class="glass-card" id="historyCard">
     <div class="section-header">
