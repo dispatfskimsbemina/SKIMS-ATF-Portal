@@ -63,9 +63,11 @@ on public.patients for select to authenticated
 using (public.current_staff_role() in ('admin','nurse'));
 
 drop policy if exists "admin can insert patients" on public.patients;
-create policy "admin can insert patients"
+drop policy if exists "Staff can insert patients" on public.patients;
+drop policy if exists "staff can insert patients" on public.patients;
+create policy "staff can insert patients"
 on public.patients for insert to authenticated
-with check (public.current_staff_role() = 'admin');
+with check (public.current_staff_role() in ('admin','nurse'));
 
 drop policy if exists "admin can update patients" on public.patients;
 create policy "admin can update patients"
@@ -95,9 +97,16 @@ using (public.current_staff_role() in ('admin','nurse'))
 with check (public.current_staff_role() in ('admin','nurse'));
 
 drop policy if exists "admin can delete followups" on public.followups;
-create policy "admin can delete followups"
+drop policy if exists "Staff can delete followups" on public.followups;
+drop policy if exists "staff can delete followups" on public.followups;
+create policy "staff can delete followups"
 on public.followups for delete to authenticated
-using (public.current_staff_role() = 'admin');
+using (public.current_staff_role() in ('admin','nurse'));
+
+grant select on public.profiles to authenticated;
+grant select, insert, update, delete on public.patients to authenticated;
+grant select, insert, update, delete on public.followups to authenticated;
+grant execute on function public.current_staff_role() to authenticated;
 
 -- Important: do not enable public sign-up. Create/invite staff users from the Supabase dashboard.
 -- Then run, replacing UUID and display name:
