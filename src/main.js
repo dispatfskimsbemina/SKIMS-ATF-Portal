@@ -269,7 +269,6 @@ document.getElementById("medicineReportApply").addEventListener("click",renderMe
 // Events
 document.getElementById("followDate").value=localToday();
 async function searchPatientFromInput(){
-  if(!isStaff()){alert("Please sign in again to search patients.");return;}
   const input=document.getElementById("regSearch");
   const reg=canonicalReg(input.value);
   if(!reg){alert("Please enter a Registration Number.");input.focus();return;}
@@ -279,6 +278,32 @@ async function searchPatientFromInput(){
   const original=button.innerHTML;
   button.innerHTML='<span class="spinner-border spinner-border-sm me-1"></span> Searching...';
   try{
+    // Re-check Supabase's persisted session instead of relying only on the
+    // in-memory role flag, which can be unset while the page is restoring auth.
+    const {data:{session},error:sessionError}=await supabase.auth.getSession();
+    if(sessionError)throw sessionError;
+    if(!session){
+      staffRole=null;supabaseUser=null;
+      alert("Your login session has expired. Please sign in again.");
+      return;
+    }
+    if(!isStaff()||!supabaseUser||supabaseUser.id!==session.user.id){
+      const {data:profile,error:profileError}=await supabase.from("profiles")
+        .select("role,display_name").eq("id",session.user.id).single();
+      if(profileError)throw new Error("Unable to verify staff access: "+profileError.message);
+      if(!profile||!["admin","nurse"].includes(profile.role)){
+        staffRole=null;supabaseUser=null;
+        alert("This account does not have Admin or Nurse access. Please sign in with an authorized account.");
+        return;
+      }
+      supabaseUser=session.user;
+      staffRole=profile.role;
+      document.getElementById("staffLogin").hidden=true;
+      document.getElementById("staffApp").hidden=false;
+      document.getElementById("staffBadge").textContent=profile.display_name||(staffRole==="admin"?"Admin":"Nurse");
+      document.getElementById("adminPatientActions").hidden=false;
+      document.getElementById("patientImportStatus").hidden=false;
+    }
     await loadRemoteData();
     const patient=findPatient(reg);
     if(!patient){document.getElementById("patientDetails").style.display="none";alert("No patient found for Registration No.: "+reg+". Please check the number or add/import the patient.");return;}
