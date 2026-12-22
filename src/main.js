@@ -202,12 +202,36 @@ document.getElementById("historyNext").addEventListener("click",()=>setHistoryPa
 document.getElementById("historyLast").addEventListener("click",()=>setHistoryPage(historyPages));
 document.getElementById("historyPageSelect").addEventListener("change",e=>setHistoryPage(Number(e.target.value)));
 
+function renderMedicineReport(){
+  const from=document.getElementById("medicineReportFrom").value;
+  const to=document.getElementById("medicineReportTo").value;
+  const rows=getHistory().filter(x=>x.date&&(!from||x.date>=from)&&(!to||x.date<=to)&&String(x.medicine||"").trim());
+  const grouped=new Map();
+  rows.forEach(x=>{
+    const key=x.date+"||"+String(x.medicine).trim();
+    if(!grouped.has(key))grouped.set(key,{date:x.date,medicine:String(x.medicine).trim(),patients:new Set(),visits:0,tablets:0});
+    const item=grouped.get(key);
+    item.patients.add(norm(x.reg));
+    item.visits++;
+    const qty=Number(x.tablets);
+    if(Number.isFinite(qty))item.tablets+=qty;
+  });
+  const summary=[...grouped.values()].sort((a,b)=>b.date.localeCompare(a.date)||a.medicine.localeCompare(b.medicine));
+  const total=summary.reduce((sum,x)=>sum+x.tablets,0);
+  document.getElementById("medicineReportTotal").textContent=Number.isInteger(total)?String(total):total.toFixed(1);
+  document.getElementById("medicineReportTable").innerHTML=summary.length?summary.map(x=>{
+    const qty=Number.isInteger(x.tablets)?String(x.tablets):x.tablets.toFixed(1);
+    return '<tr><td>'+esc(x.date)+'</td><td class="fw-semibold">'+esc(x.medicine)+'</td><td>'+x.patients.size+' patients / '+x.visits+' visits</td><td class="fw-bold">'+qty+'</td></tr>';
+  }).join(""):'<tr><td colspan="4" class="text-center text-muted">No medicine records for selected dates.</td></tr>';
+}
+
 function renderDashboard(){
   const h=getHistory(), now=new Date(), ym=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"), month=h.filter(x=>String(x.date).slice(0,7)===ym);
   document.getElementById("statPatients").textContent=Object.keys(getAllPatients()).length;
   document.getElementById("statFollowups").textContent=h.length;
   document.getElementById("statMonth").textContent=month.length;
   document.getElementById("statPending").textContent=h.filter(x=>x.nextDate&&x.nextDate<localToday()&&!x.completed).length;
+  renderMedicineReport();
 }
 
 function showDueAndOverdue(){
@@ -217,6 +241,11 @@ function showDueAndOverdue(){
  document.getElementById("overdueTable").innerHTML=overdue.map(x=>{const n=daysBetween(x.nextDate,today);return `<tr class="overdue-row"><td class="fw-bold">${esc(x.name)}</td><td>${esc(x.reg)}</td><td>${esc(x.nextDate)}</td><td><span class="badge bg-danger">${n}d</span></td><td><button class="btn btn-sm btn-primary me-1" onclick="loadPatient('${esc(x.reg)}')">Open</button><button class="btn btn-sm btn-success" onclick="completeFollowup(${x.id})">Done</button></td></tr>`}).join("");
 }
 window.completeFollowup=async function(id){if(!isStaff())return;const h=getHistory(),x=h.find(z=>z.id===id);if(!x)return;x.completed=true;try{await saveHistory(h);}catch(e){alert("Unable to update follow-up: "+e.message);return;}renderDashboard();showDueAndOverdue();renderHistory();updateEarlyFollowupAlert();alert("Follow-up marked as completed.");};
+
+// Daily medicine report filters
+document.getElementById("medicineReportFrom").value=localToday().slice(0,8)+"01";
+document.getElementById("medicineReportTo").value=localToday();
+document.getElementById("medicineReportApply").addEventListener("click",renderMedicineReport);
 
 // Events
 document.getElementById("followDate").value=localToday();
