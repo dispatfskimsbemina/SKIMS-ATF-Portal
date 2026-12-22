@@ -187,13 +187,22 @@ function renderHistory(filterReg=null,reset=false){
      </div>
      ${x.advice?`<details class="visit-card-notes"><summary>Doctor Advised / Clinical Notes</summary><div class="visit-card-value">${esc(x.advice)}</div></details>`:''}
      <div class="visit-card-actions">
-       <button type="button" class="btn btn-sm btn-outline-primary" onclick="editVisit(${Number(x.id)})"><i class="bi bi-pencil"></i> Edit</button>
-       <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteVisit(${Number(x.id)})"><i class="bi bi-trash"></i> Delete</button>
+       <button type="button" class="btn btn-sm btn-outline-primary" data-followup-action="edit" data-followup-id="${Number(x.id)}"><i class="bi bi-pencil"></i> Edit</button>
+       <button type="button" class="btn btn-sm btn-outline-danger" data-followup-action="delete" data-followup-id="${Number(x.id)}"><i class="bi bi-trash"></i> Delete</button>
      </div>
    </article>`;
  }).join(""):'<div class="visit-card-empty">'+(term?"No matching follow-up records":"No follow-up records available")+'</div>';
  document.getElementById("historyScroll").scrollTop=0;
 }
+document.getElementById("followupTable").addEventListener("click", event => {
+  const button = event.target.closest("button[data-followup-action][data-followup-id]");
+  if (!button) return;
+  const id = Number(button.dataset.followupId);
+  if (!Number.isSafeInteger(id)) return;
+  if (button.dataset.followupAction === "edit") editVisit(id);
+  else if (button.dataset.followupAction === "delete") deleteVisit(id);
+});
+
 function openPatientHistory(){
  if(!isStaff())return;
  const reg=document.getElementById("regNo").value;
