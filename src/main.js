@@ -187,8 +187,8 @@ function renderHistory(filterReg=null,reset=false){
      </div>
      ${x.advice?`<details class="visit-card-notes"><summary>Doctor Advised / Clinical Notes</summary><div class="visit-card-value">${esc(x.advice)}</div></details>`:''}
      <div class="visit-card-actions">
-       <button type="button" class="btn btn-sm btn-outline-primary" data-followup-action="edit" data-followup-id="${Number(x.id)}"><i class="bi bi-pencil"></i> Edit</button>
-       <button type="button" class="btn btn-sm btn-outline-danger" data-followup-action="delete" data-followup-id="${Number(x.id)}"><i class="bi bi-trash"></i> Delete</button>
+       <button type="button" class="btn btn-sm btn-outline-primary" onclick="window.editVisit(${Number(x.id)})"><i class="bi bi-pencil"></i> Edit</button>
+       <button type="button" class="btn btn-sm btn-outline-danger" onclick="window.deleteVisit(${Number(x.id)})"><i class="bi bi-trash"></i> Delete</button>
      </div>
    </article>`;
  }).join(""):'<div class="visit-card-empty">'+(term?"No matching follow-up records":"No follow-up records available")+'</div>';
