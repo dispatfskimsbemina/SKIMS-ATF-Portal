@@ -492,71 +492,77 @@ html { height: auto; }
 
 
 
-  <!-- Due Today Panel -->
-  <div id="dueTodayPanel" class="glass-card border-warning" style="display:none; border-left: 5px solid #f59e0b;">
-    <div class="d-flex align-items-center justify-content-between mb-3">
-      <h5 class="mb-0 fw-bold text-warning-emphasis fs-6">
-        <i class="bi bi-bell-fill text-warning me-2"></i> Today's Due Follow-ups
-        <span id="dueTodayCount" class="badge bg-warning text-dark ms-2 rounded-pill">0</span>
-      </h5>
-    </div>
-    <div class="table-responsive">
-      <table class="table table-bordered mb-0">
-        <thead>
-          <tr><th>Patient</th><th>Reg No.</th><th>Date</th><th>Status</th><th>Action</th></tr>
-        </thead>
-        <tbody id="dueTodayTable"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- Overdue Panel -->
-  <div id="overduePanel" class="glass-card border-danger" style="display:none; border-left: 5px solid #ef4444;">
-    <div class="d-flex align-items-center justify-content-between mb-3">
-      <h5 class="mb-0 fw-bold text-danger fs-6">
-        <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i> Overdue Follow-ups
-        <span id="overdueCount" class="badge bg-danger ms-2 rounded-pill">0</span>
-      </h5>
-    </div>
-    <div class="table-responsive">
-      <table class="table table-bordered mb-0">
-        <thead>
-          <tr><th>Patient</th><th>Reg No.</th><th>Due Date</th><th>Overdue</th><th>Action</th></tr>
-        </thead>
-        <tbody id="overdueTable"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- Daily Medicine Count Report -->
-  <div class="glass-card" id="medicineReportCard">
-    <div class="section-header">
-      <h5><i class="bi bi-capsule-pill"></i> Daily Medicine Count</h5>
-      <span class="small text-muted">Date-wise &amp; medicine-wise dispensing summary</span>
-    </div>
-    <div class="row g-2 align-items-end mb-3">
-      <div class="col-6 col-md-3">
-        <label class="form-label" for="medicineReportFrom">From Date</label>
-        <input type="date" id="medicineReportFrom" class="form-control">
+  <div class="row g-3 align-items-start mb-3">
+    <div class="col-12 col-xl-8">
+    <!-- Due Today Panel -->
+    <div id="dueTodayPanel" class="glass-card border-warning" style="display:none; border-left: 5px solid #f59e0b;">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h5 class="mb-0 fw-bold text-warning-emphasis fs-6">
+          <i class="bi bi-bell-fill text-warning me-2"></i> Today's Due Follow-ups
+          <span id="dueTodayCount" class="badge bg-warning text-dark ms-2 rounded-pill">0</span>
+        </h5>
       </div>
-      <div class="col-6 col-md-3">
-        <label class="form-label" for="medicineReportTo">To Date</label>
-        <input type="date" id="medicineReportTo" class="form-control">
-      </div>
-      <div class="col-12 col-md-3 d-grid">
-        <button type="button" id="medicineReportApply" class="btn btn-teal"><i class="bi bi-filter"></i> Show Report</button>
-      </div>
-      <div class="col-12 col-md-3 text-md-end">
-        <span class="small text-muted">Total tablets: </span><strong id="medicineReportTotal">0</strong>
+      <div class="table-responsive">
+        <table class="table table-bordered mb-0">
+          <thead>
+            <tr><th>Patient</th><th>Reg No.</th><th>Date</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="dueTodayTable"></tbody>
+        </table>
       </div>
     </div>
-    <div class="table-responsive">
-      <table class="table table-bordered table-hover mb-0">
-        <thead><tr><th>Date</th><th>Medicine</th><th>Patients / Visits</th><th>Total Tablets</th></tr></thead>
-        <tbody id="medicineReportTable"><tr><td colspan="4" class="text-center text-muted">No medicine records for selected dates.</td></tr></tbody>
-      </table>
+  
+    <!-- Overdue Panel -->
+    <div id="overduePanel" class="glass-card border-danger" style="display:none; border-left: 5px solid #ef4444;">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h5 class="mb-0 fw-bold text-danger fs-6">
+          <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i> Overdue Follow-ups
+          <span id="overdueCount" class="badge bg-danger ms-2 rounded-pill">0</span>
+        </h5>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-bordered mb-0">
+          <thead>
+            <tr><th>Patient</th><th>Reg No.</th><th>Due Date</th><th>Overdue</th><th>Action</th></tr>
+          </thead>
+          <tbody id="overdueTable"></tbody>
+        </table>
+      </div>
     </div>
-    <p class="small text-muted mt-2 mb-0">Count is calculated from the “Tablets Taken” value saved in each follow-up record.</p>
+    </div>
+    <div class="col-12 col-xl-4">
+      <!-- Compact Daily Medicine Count Report -->
+      <div class="glass-card h-100" id="medicineReportCard">
+        <div class="section-header mb-2">
+          <h5 class="mb-0"><i class="bi bi-capsule-pill"></i> Daily Medicine Count</h5>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label small mb-1" for="medicineReportFrom">From</label>
+            <input type="date" id="medicineReportFrom" class="form-control form-control-sm">
+          </div>
+          <div class="col-6">
+            <label class="form-label small mb-1" for="medicineReportTo">To</label>
+            <input type="date" id="medicineReportTo" class="form-control form-control-sm">
+          </div>
+          <div class="col-7 d-grid">
+            <button type="button" id="medicineReportApply" class="btn btn-sm btn-teal"><i class="bi bi-filter"></i> Show</button>
+          </div>
+          <div class="col-5 text-end align-self-center">
+            <span class="small text-muted">Total</span>
+            <strong id="medicineReportTotal" class="d-block">0</strong>
+            <span class="small text-muted">tablets</span>
+          </div>
+        </div>
+        <div class="table-responsive" style="max-height:300px; overflow:auto;">
+          <table class="table table-sm table-bordered table-hover mb-0">
+            <thead class="table-light"><tr><th>Date</th><th>Medicine</th><th class="text-end">Tabs</th></tr></thead>
+            <tbody id="medicineReportTable"><tr><td colspan="3" class="text-center text-muted">No medicine records for selected dates.</td></tr></tbody>
+          </table>
+        </div>
+        <p class="small text-muted mt-2 mb-0">Count based on tablets taken in each follow-up.</p>
+      </div>
+    </div>
   </div>
 
   <!-- Follow-up History — individual visit cards -->
