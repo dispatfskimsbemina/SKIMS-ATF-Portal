@@ -31,7 +31,7 @@
   }
 
   .app-wrapper {
-    max-width: 1140px;
+    max-width: 980px;
     margin: 16px auto;
     padding: 0 12px;
   }
@@ -380,6 +380,28 @@
 .medicine-report-card table th,.medicine-report-card table td{padding:5px 6px!important}
 @media(min-width:992px){.medicine-report-card{height:100%!important}.stat-card{height:100%!important;min-height:112px!important}}
 @media(max-width:991.98px){.medicine-report-card{margin-top:0!important}.stat-card{min-height:100px!important}}
+
+/* Narrow, tidy dashboard with a click-to-expand medicine report */
+.dashboard-top{display:flex;flex-direction:column;gap:10px}
+.dashboard-kpis{margin:0}
+.dashboard-kpis>[class*="col-"]{padding-left:4px;padding-right:4px}
+.medicine-report-card{padding:0!important;min-height:0!important;height:auto!important;overflow:hidden}
+.medicine-report-toggle{width:100%;display:flex;align-items:center;gap:10px;padding:10px 13px;border:0;background:linear-gradient(105deg,#fff 0%,#f0fdfa 100%);text-align:left;color:#134e4a}
+.medicine-report-toggle:hover{background:#eaf8f5}
+.medicine-report-toggle:focus-visible{outline:3px solid #38bdf8;outline-offset:-3px}
+.medicine-report-title{display:flex;flex-direction:column;gap:1px;min-width:0}
+.medicine-report-title strong{font-size:13px;line-height:1.2}
+.medicine-report-eyebrow{font-size:8px;letter-spacing:1px;font-weight:800;color:#0f766e}
+.medicine-report-toggle .medicine-report-icon{width:31px;height:31px;min-width:31px;border-radius:9px;font-size:15px}
+.medicine-report-live{margin-left:auto;font-size:9px;padding:3px 6px}
+.medicine-report-total{display:flex;flex-direction:column;align-items:flex-end;padding:3px 8px;border-radius:8px;background:#e0f2fe;color:#075985;line-height:1.05}
+.medicine-report-total span{font-size:8px;font-weight:700;white-space:nowrap}
+.medicine-report-total strong{font-size:16px}
+.medicine-report-chevron{font-size:12px;color:#0f766e;transition:transform .2s ease}
+.medicine-report-toggle[aria-expanded="true"] .medicine-report-chevron{transform:rotate(180deg)}
+.medicine-report-details{padding:12px 14px 10px;border-top:1px solid #d9eeeb}
+@media(max-width:420px){.medicine-report-toggle{gap:7px;padding:9px}.medicine-report-live{display:none}.medicine-report-title strong{font-size:12px}.medicine-report-total{padding:3px 6px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <style>
@@ -414,50 +436,46 @@ html { height: auto; }
     </div>
   </div>
 
-  <!-- Upper Dashboard: compact Daily Medicine Count beside KPI cards -->
-  <div class="row g-2 mb-3 align-items-stretch">
-    <div class="col-12 col-lg-5 order-1">
-      <!-- Daily Medicine Count is kept first and prominent -->
-      <!-- Compact Daily Medicine Count Report -->
-      <div class="glass-card h-100 medicine-report-card" id="medicineReportCard">
-        <div class="medicine-report-heading">
-          <div class="medicine-report-icon"><i class="bi bi-capsule-pill"></i></div>
-          <div><div class="medicine-report-eyebrow">DISPENSING SUMMARY</div><h5 class="mb-0">Daily Medicine Count</h5></div>
-          <span class="medicine-report-live"><i class="bi bi-circle-fill"></i> Live</span>
+  <!-- Compact dashboard: medicine count first, expand on demand -->
+  <div class="dashboard-top mb-3">
+    <div class="glass-card medicine-report-card" id="medicineReportCard">
+      <button class="medicine-report-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#medicineReportDetails" aria-expanded="false" aria-controls="medicineReportDetails">
+        <span class="medicine-report-icon"><i class="bi bi-capsule-pill"></i></span>
+        <span class="medicine-report-title"><span class="medicine-report-eyebrow">DISPENSING SUMMARY</span><strong>Daily Medicine Count</strong></span>
+        <span class="medicine-report-live"><i class="bi bi-circle-fill"></i> Live</span>
+        <span class="medicine-report-total"><span>Total tablets</span><strong id="medicineReportTotal">0</strong></span>
+        <i class="bi bi-chevron-down medicine-report-chevron"></i>
+      </button>
+      <div class="collapse" id="medicineReportDetails">
+        <div class="medicine-report-details">
+          <div class="row g-2 mb-2">
+            <div class="col-6 col-md-4">
+              <label class="form-label small mb-1" for="medicineReportFrom">From</label>
+              <input type="date" id="medicineReportFrom" class="form-control form-control-sm">
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label small mb-1" for="medicineReportTo">To</label>
+              <input type="date" id="medicineReportTo" class="form-control form-control-sm">
+            </div>
+            <div class="col-12 col-md-4 d-grid align-self-end">
+              <button type="button" id="medicineReportApply" class="btn btn-sm btn-teal"><i class="bi bi-filter"></i> Show Report</button>
+            </div>
+          </div>
+          <div class="table-responsive medicine-report-table-wrap" style="max-height:260px;overflow:auto;">
+            <table class="table table-sm table-bordered table-hover mb-0">
+              <thead class="table-light"><tr><th>Date</th><th>Medicine</th><th>Visits</th><th class="text-end">Tabs</th></tr></thead>
+              <tbody id="medicineReportTable"><tr><td colspan="4" class="text-center text-muted">No medicine records for selected dates.</td></tr></tbody>
+            </table>
+          </div>
+          <p class="small text-muted mt-2 mb-0">Count based on tablets taken in each follow-up.</p>
         </div>
-        <div class="row g-2 mb-2">
-          <div class="col-6">
-            <label class="form-label small mb-1" for="medicineReportFrom">From</label>
-            <input type="date" id="medicineReportFrom" class="form-control form-control-sm">
-          </div>
-          <div class="col-6">
-            <label class="form-label small mb-1" for="medicineReportTo">To</label>
-            <input type="date" id="medicineReportTo" class="form-control form-control-sm">
-          </div>
-          <div class="col-7 d-grid">
-            <button type="button" id="medicineReportApply" class="btn btn-sm btn-teal"><i class="bi bi-filter"></i> Show</button>
-          </div>
-          <div class="col-5 align-self-center">
-            <div class="medicine-total-chip"><span>Total tablets</span><strong id="medicineReportTotal">0</strong></div>
-          </div>
-        </div>
-        <div class="table-responsive medicine-report-table-wrap" style="max-height:260px; overflow:auto;">
-          <table class="table table-sm table-bordered table-hover mb-0">
-            <thead class="table-light"><tr><th>Date</th><th>Medicine</th><th>Visits</th><th class="text-end">Tabs</th></tr></thead>
-            <tbody id="medicineReportTable"><tr><td colspan="4" class="text-center text-muted">No medicine records for selected dates.</td></tr></tbody>
-          </table>
-        </div>
-        <p class="small text-muted mt-2 mb-0">Count based on tablets taken in each follow-up.</p>
       </div>
-
     </div>
-    <div class="col-12 col-lg-7 order-2">
-      <div class="row g-2 h-100">
-        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon c-teal"><i class="bi bi-people-fill"></i></div><div id="statPatients" class="stat-number">0</div><div class="stat-label">Patients</div></div></div>
-        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon c-blue"><i class="bi bi-clipboard2-check-fill"></i></div><div id="statFollowups" class="stat-number">0</div><div class="stat-label">Total Visits</div></div></div>
-        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon c-indigo"><i class="bi bi-calendar-event-fill"></i></div><div id="statMonth" class="stat-number">0</div><div class="stat-label">This Month</div></div></div>
-        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon c-rose"><i class="bi bi-exclamation-circle-fill"></i></div><div id="statPending" class="stat-number">0</div><div class="stat-label">Overdue</div></div></div>
-      </div>
+    <div class="row g-2 dashboard-kpis">
+      <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon c-teal"><i class="bi bi-people-fill"></i></div><div id="statPatients" class="stat-number">0</div><div class="stat-label">Patients</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon c-blue"><i class="bi bi-clipboard2-check-fill"></i></div><div id="statFollowups" class="stat-number">0</div><div class="stat-label">Total Visits</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon c-indigo"><i class="bi bi-calendar-event-fill"></i></div><div id="statMonth" class="stat-number">0</div><div class="stat-label">This Month</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon c-rose"><i class="bi bi-exclamation-circle-fill"></i></div><div id="statPending" class="stat-number">0</div><div class="stat-label">Overdue</div></div></div>
     </div>
   </div>
 
