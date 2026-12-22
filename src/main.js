@@ -36,7 +36,7 @@ async function loadRemoteData() {
   historyCache = (visitRows || []).map(visitFromRow);
 }
 async function savePatientRemote(reg, patient) {
-  const { error } = await supabase.from("patients").upsert(patientToRow(reg, patient), { onConflict: "reg" });
+  const { error } = await supabase.from("patients").insert(patientToRow(reg, patient));
   if (error) throw error;
   patients[reg] = patientFromRow(patient);
 }
@@ -540,7 +540,7 @@ supabase.auth.getSession().then(async ({data})=>{
   if(data.session){
     const {data:profile}=await supabase.from('profiles').select('role,display_name').eq('id',data.session.user.id).single();
     if(profile&&['admin','nurse'].includes(profile.role)){
-      try{supabaseUser=data.session.user;staffRole=profile.role;await loadRemoteData();ev('staffLogin').hidden=true;ev('staffApp').hidden=false;ev('staffBadge').textContent=profile.display_name||(staffRole==='admin'?'Admin':'Nurse');ev('adminPatientActions').hidden=!isAdmin();ev('patientImportStatus').hidden=!isAdmin();staffStart();}
+      try{supabaseUser=data.session.user;staffRole=profile.role;await loadRemoteData();ev('staffLogin').hidden=true;ev('staffApp').hidden=false;ev('staffBadge').textContent=profile.display_name||(staffRole==='admin'?'Admin':'Nurse');ev('adminPatientActions').hidden=!isStaff();ev('patientImportStatus').hidden=!isStaff();staffStart();}
       catch(err){console.error(err);await supabase.auth.signOut();}
     } else { await supabase.auth.signOut(); }
   }
