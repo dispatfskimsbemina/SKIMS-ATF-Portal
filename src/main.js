@@ -591,6 +591,9 @@ ev('staffLoginForm').addEventListener('submit',async e=>{
   const submit=e.currentTarget.querySelector('button[type="submit"]');
   submit.disabled=true;
   try {
+    // Finish the initial persisted-session restoration before starting a new sign-in.
+    // Otherwise a delayed restore from the previous page state can sign out this new login.
+    await authReady;
     const {data:authData,error:authError}=await supabase.auth.signInWithPassword({email,password});
     if(authError)throw authError;
     supabaseUser=authData.user;
