@@ -6,6 +6,8 @@ const isStaff=()=>staffRole!==null;
 const patients = Object.create(null);
 let historyCache = [];
 let supabaseUser = null;
+// Wait until persisted Supabase auth restoration has finished before protected actions.
+let authReady = Promise.resolve();
 
 
 function patientFromRow(row) {
@@ -278,6 +280,7 @@ async function searchPatientFromInput(){
   const original=button.innerHTML;
   button.innerHTML='<span class="spinner-border spinner-border-sm me-1"></span> Searching...';
   try{
+    await authReady;
     // A successful sign-in already establishes the in-memory staff identity.
     // Prefer it during the current page lifetime; only restore from persisted
     // Supabase auth when the page has no staff identity yet.
@@ -597,12 +600,27 @@ ev('staffLoginForm').addEventListener('submit',async e=>{
 });
 ev('togglePassword').addEventListener('click',()=>{const p=ev('staffPassword'),show=p.type==='password';p.type=show?'text':'password';ev('togglePassword').setAttribute('aria-label',show?'Hide password':'Show password');ev('togglePassword').innerHTML=show?'<i class="bi bi-eye-slash"></i>':'<i class="bi bi-eye"></i>';});
 ev('staffLogout').addEventListener('click',async()=>{await supabase.auth.signOut();staffRole=null;supabaseUser=null;location.reload();});
-supabase.auth.getSession().then(async ({data})=>{
-  if(data.session){
-    const {data:profile}=await supabase.from('profiles').select('role,display_name').eq('id',data.session.user.id).single();
-    if(profile&&['admin','nurse'].includes(profile.role)){
-      try{supabaseUser=data.session.user;staffRole=profile.role;await loadRemoteData();ev('staffLogin').hidden=true;ev('staffApp').hidden=false;ev('staffBadge').textContent=profile.display_name||(staffRole==='admin'?'Admin':'Nurse');ev('adminPatientActions').hidden=!isStaff();ev('patientImportStatus').hidden=!isStaff();staffStart();}
-      catch(err){console.error(err);await supabase.auth.signOut();}
-    } else { await supabase.auth.signOut(); }
+authReady = (async()=>{
+  const {data,error}=await supabase.auth.getSession();
+  if(error)throw error;
+  if(!data.session)return;
+  const {data:profile,error:profileError}=await supabase.from('profiles')
+    .select('role,display_name').eq('id',data.session.user.id).single();
+  if(profileError||!profile||!['admin','nurse'].includes(profile.role)){
+    await supabase.auth.signOut();
+    return;
   }
+  supabaseUser=data.session.user;
+  staffRole=profile.role;
+  await loadRemoteData();
+  ev('staffLogin').hidden=true;
+  ev('staffApp').hidden=false;
+  ev('staffBadge').textContent=profile.display_name||(staffRole==='admin'?'Admin':'Nurse');
+  ev('adminPatientActions').hidden=!isStaff();
+  ev('patientImportStatus').hidden=!isStaff();
+  staffStart();
+})().catch(err=>{
+  console.error('Staff session restore failed:',err);
+  staffRole=null;
+  supabaseUser=null;
 });
