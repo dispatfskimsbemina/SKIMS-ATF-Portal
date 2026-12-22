@@ -268,8 +268,31 @@ document.getElementById("medicineReportApply").addEventListener("click",renderMe
 
 // Events
 document.getElementById("followDate").value=localToday();
-document.getElementById("getInfo").addEventListener("click",()=>loadPatient(document.getElementById("regSearch").value));
-document.getElementById("regSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();loadPatient(e.target.value);}});
+async function searchPatientFromInput(){
+  if(!isStaff()){alert("Please sign in again to search patients.");return;}
+  const input=document.getElementById("regSearch");
+  const reg=canonicalReg(input.value);
+  if(!reg){alert("Please enter a Registration Number.");input.focus();return;}
+  input.value=reg;
+  const button=document.getElementById("getInfo");
+  button.disabled=true;
+  const original=button.innerHTML;
+  button.innerHTML='<span class="spinner-border spinner-border-sm me-1"></span> Searching...';
+  try{
+    await loadRemoteData();
+    const patient=findPatient(reg);
+    if(!patient){document.getElementById("patientDetails").style.display="none";alert("No patient found for Registration No.: "+reg+". Please check the number or add/import the patient.");return;}
+    loadPatient(patient.reg);
+  }catch(error){
+    console.error("Patient lookup failed:",error);
+    alert("Unable to load patient information: "+(error.message||"Database connection error"));
+  }finally{
+    button.disabled=false;
+    button.innerHTML=original;
+  }
+}
+document.getElementById("getInfo").addEventListener("click",searchPatientFromInput);
+document.getElementById("regSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchPatientFromInput();}});
 document.getElementById("addPatientBtn").addEventListener("click",()=>{if(!isStaff())return;document.getElementById("patientModalTitle").textContent="Add New Patient";document.getElementById("editOriginalReg").value="";document.getElementById("newPatientReg").value="";document.getElementById("newPatientName").value="";document.getElementById("newPatientFather").value="";document.getElementById("newPatientAddress").value="";document.getElementById("newPatientPhone").value="";bootstrap.Modal.getOrCreateInstance(document.getElementById("patientModal")).show();});
 document.getElementById("savePatientBtn").addEventListener("click",async()=>{if(!isStaff())return;const reg=canonicalReg(document.getElementById("newPatientReg").value),name=document.getElementById("newPatientName").value.trim(),orig=document.getElementById("editOriginalReg").value.trim();if(!validReg(reg)||!name){alert("Please enter both Registration Number and Patient Name.");return;}if(!orig&&!findPatient(reg)){/* new record */}else if(!orig&&findPatient(reg)){alert("This Registration Number already exists.");return;}const patient={name,father:document.getElementById("newPatientFather").value.trim(),address:document.getElementById("newPatientAddress").value.trim(),phone:document.getElementById("newPatientPhone").value.trim()};try{if(orig&&orig!==reg){const {error}=await supabase.from("patients").update(patientToRow(reg,patient)).eq("reg",orig);if(error)throw error;delete patients[orig];patients[reg]=patient;}else{await savePatientRemote(reg,patient);}}catch(e){alert("Unable to save patient: "+(e.message||"Database error"));return;}bootstrap.Modal.getOrCreateInstance(document.getElementById("patientModal")).hide();document.getElementById("regSearch").value=reg;loadPatient(reg);renderDashboard();});
 // Read Excel .xlsx locally (ZIP + Office XML); no external upload or parser CDN.
