@@ -278,16 +278,16 @@ async function searchPatientFromInput(){
   const original=button.innerHTML;
   button.innerHTML='<span class="spinner-border spinner-border-sm me-1"></span> Searching...';
   try{
-    // Re-check Supabase's persisted session instead of relying only on the
-    // in-memory role flag, which can be unset while the page is restoring auth.
-    const {data:{session},error:sessionError}=await supabase.auth.getSession();
-    if(sessionError)throw sessionError;
-    if(!session){
-      staffRole=null;supabaseUser=null;
-      alert("Your login session has expired. Please sign in again.");
-      return;
-    }
-    if(!isStaff()||!supabaseUser||supabaseUser.id!==session.user.id){
+    // A successful sign-in already establishes the in-memory staff identity.
+    // Prefer it during the current page lifetime; only restore from persisted
+    // Supabase auth when the page has no staff identity yet.
+    if(!isStaff()||!supabaseUser){
+      const {data:{session},error:sessionError}=await supabase.auth.getSession();
+      if(sessionError)throw sessionError;
+      if(!session){
+        alert("Login session nahi mila. Please Admin/Nurse login dobara karein.");
+        return;
+      }
       const {data:profile,error:profileError}=await supabase.from("profiles")
         .select("role,display_name").eq("id",session.user.id).single();
       if(profileError)throw new Error("Unable to verify staff access: "+profileError.message);
