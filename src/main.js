@@ -262,15 +262,31 @@ async function searchPatientFromDatabase(){
  const enteredReg=String(document.getElementById("regSearch").value||"").trim();
  const reg=canonicalReg(enteredReg);
  if(!reg){alert("Enter Registration No.");return;}
- // Let Supabase RLS validate the authenticated request. Do not block the
- // database lookup based on the page's in-memory staffRole/session snapshot.
  const button=document.getElementById("getInfo");
  button.disabled=true;
  try{
-  const {data:patientRows,error:patientError}=await supabase.from("patients").select("*");
-  if(patientError)throw new Error("Patient database search failed: "+patientError.message);
-  const patientRow=(patientRows||[]).find(row=>norm(canonicalReg(row.reg))===norm(reg)||norm(row.reg)===norm(enteredReg));
-  if(!patientRow){document.getElementById("patientDetails").style.display="none";alert("Patient not found in database for Registration No.: "+enteredReg);return;}
+  // Confirm the Supabase Auth session before querying protected patient data.
+  let {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+  if(sessionError)throw new Error("Login session check failed: "+sessionError.message);
+  let session=sessionData?.session;
+  if(!session?.access_token){
+   const refreshed=await supabase.auth.refreshSession();
+   if(refreshed.error)throw new Error("Admin/Nurse login session expired. Please login again.");
+   session=refreshed.data?.session;
+  }
+  if(!session?.access_token)throw new Error("Admin/Nurse login session nahi mila. Please login again.");
+  const lookupRegs=[...new Set([enteredReg,reg])];
+  let patientRow=null;
+  for(const lookupReg of lookupRegs){
+   const {data,error}=await supabase.from("patients").select("*").eq("reg",lookupReg).maybeSingle();
+   if(error)throw new Error("Patient database search failed: "+error.message);
+   if(data){patientRow=data;break;}
+  }
+  if(!patientRow){
+   document.getElementById("patientDetails").style.display="none";
+   alert("Patient not found in database for Registration No.: "+enteredReg);
+   return;
+  }
   patients[patientRow.reg]=patientFromRow(patientRow);
   const {data:visitRows,error:visitError}=await supabase.from("followups").select("*").eq("reg",patientRow.reg).order("visit_date",{ascending:false});
   if(visitError)throw new Error("Patient found, but follow-up history could not be fetched: "+visitError.message);
