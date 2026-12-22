@@ -467,7 +467,7 @@ const due=getHistory().filter(x=>x.nextDate===localToday()&&!x.completed);if(due
 ev('staffLoginForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const requestedRole=new FormData(e.currentTarget).get('loginRole');
-  const email=ev('staffEmail').value.trim();
+  const email=requestedRole==='admin'?'irfan@atfskmis.in':requestedRole==='nurse'?'khusbhoo@atfskims.in':'';
   const password=ev('staffPassword').value;
   ev('loginError').textContent='';
   const submit=e.currentTarget.querySelector('button[type="submit"]');
