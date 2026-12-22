@@ -259,17 +259,18 @@ document.getElementById("medicineReportApply").addEventListener("click",renderMe
 // Events
 document.getElementById("followDate").value=localToday();
 async function searchPatientFromDatabase(){
- const reg=canonicalReg(document.getElementById("regSearch").value);
+ const enteredReg=String(document.getElementById("regSearch").value||"").trim();
+ const reg=canonicalReg(enteredReg);
  if(!isStaff()){alert("Please login as Admin or Nurse first.");return;}
  if(!reg){alert("Enter Registration No.");return;}
  const button=document.getElementById("getInfo");
  button.disabled=true;
  try{
-  const {data:patientRow,error:patientError}=await supabase.from("patients").select("*").eq("reg",reg).maybeSingle();
+  const {data:patientRows,error:patientError}=await supabase.from("patients").select("*");
   if(patientError)throw new Error("Patient database search failed: "+patientError.message);
-  if(!patientRow){document.getElementById("patientDetails").style.display="none";alert("Patient not found in database for Registration No.: "+reg);return;}
-  const dbPatient=patientFromRow(patientRow);
-  patients[patientRow.reg]=dbPatient;
+  const patientRow=(patientRows||[]).find(row=>norm(canonicalReg(row.reg))===norm(reg)||norm(row.reg)===norm(enteredReg));
+  if(!patientRow){document.getElementById("patientDetails").style.display="none";alert("Patient not found in database for Registration No.: "+enteredReg);return;}
+  patients[patientRow.reg]=patientFromRow(patientRow);
   const {data:visitRows,error:visitError}=await supabase.from("followups").select("*").eq("reg",patientRow.reg).order("visit_date",{ascending:false});
   if(visitError)throw new Error("Patient found, but follow-up history could not be fetched: "+visitError.message);
   historyCache=historyCache.filter(x=>norm(x.reg)!==norm(patientRow.reg)).concat((visitRows||[]).map(visitFromRow));
