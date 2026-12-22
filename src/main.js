@@ -53,17 +53,26 @@ function daysBetween(a,b){return Math.round((new Date(a+"T00:00:00")-new Date(b+
 
 function getHistory(){ return historyCache.slice(); }
 async function saveHistory(h) {
-  const previousIds = new Set(historyCache.map(x => Number(x.id)));
-  const nextIds = new Set(h.map(x => Number(x.id)));
-  const changed = h.map(visitToRow);
-  if (changed.length) {
-    const { error } = await supabase.from("followups").upsert(changed, { onConflict: "id" });
-    if (error) throw error;
+  const previous = new Map(historyCache.map(x => [Number(x.id), x]));
+  const next = new Map(h.map(x => [Number(x.id), x]));
+  for (const [id, item] of next) {
+    const old = previous.get(id);
+    const row = visitToRow(item);
+    if (!old) {
+      const { error } = await supabase.from("followups").insert(row);
+      if (error) throw error;
+    } else if (JSON.stringify(old) !== JSON.stringify(item)) {
+      const { data, error } = await supabase.from("followups").update(row).eq("id", id).select("id");
+      if (error) throw error;
+      if (!data || !data.length) throw new Error("Follow-up update was blocked or the record no longer exists. Check Supabase UPDATE policy.");
+    }
   }
-  const removed = [...previousIds].filter(id => !nextIds.has(id));
-  if (removed.length) {
-    const { error } = await supabase.from("followups").delete().in("id", removed);
-    if (error) throw error;
+  for (const id of previous.keys()) {
+    if (!next.has(id)) {
+      const { data, error } = await supabase.from("followups").delete().eq("id", id).select("id");
+      if (error) throw error;
+      if (!data || !data.length) throw new Error("Follow-up delete was blocked or the record no longer exists. Check Supabase DELETE policy.");
+    }
   }
   historyCache = h.map(x => ({...x}));
 }
@@ -179,7 +188,7 @@ function renderHistory(filterReg=null,reset=false){
      ${x.advice?`<details class="visit-card-notes"><summary>Doctor Advised / Clinical Notes</summary><div class="visit-card-value">${esc(x.advice)}</div></details>`:''}
      <div class="visit-card-actions">
        <button type="button" class="btn btn-sm btn-outline-primary" onclick="editVisit(${Number(x.id)})"><i class="bi bi-pencil"></i> Edit</button>
-       ${isAdmin()?`<button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteVisit(${Number(x.id)})"><i class="bi bi-trash"></i> Delete</button>`:''}
+       <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteVisit(${Number(x.id)})"><i class="bi bi-trash"></i> Delete</button>
      </div>
    </article>`;
  }).join(""):'<div class="visit-card-empty">'+(term?"No matching follow-up records":"No follow-up records available")+'</div>';
@@ -251,8 +260,8 @@ document.getElementById("medicineReportApply").addEventListener("click",renderMe
 document.getElementById("followDate").value=localToday();
 document.getElementById("getInfo").addEventListener("click",()=>loadPatient(document.getElementById("regSearch").value));
 document.getElementById("regSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();loadPatient(e.target.value);}});
-document.getElementById("addPatientBtn").addEventListener("click",()=>{if(!isAdmin())return;document.getElementById("patientModalTitle").textContent="Add New Patient";document.getElementById("editOriginalReg").value="";document.getElementById("newPatientReg").value="";document.getElementById("newPatientName").value="";document.getElementById("newPatientFather").value="";document.getElementById("newPatientAddress").value="";document.getElementById("newPatientPhone").value="";bootstrap.Modal.getOrCreateInstance(document.getElementById("patientModal")).show();});
-document.getElementById("savePatientBtn").addEventListener("click",async()=>{if(!isAdmin())return;const reg=canonicalReg(document.getElementById("newPatientReg").value),name=document.getElementById("newPatientName").value.trim(),orig=document.getElementById("editOriginalReg").value.trim();if(!validReg(reg)||!name){alert("Please enter both Registration Number and Patient Name.");return;}if(!orig&&!findPatient(reg)){/* new record */}else if(!orig&&findPatient(reg)){alert("This Registration Number already exists.");return;}const patient={name,father:document.getElementById("newPatientFather").value.trim(),address:document.getElementById("newPatientAddress").value.trim(),phone:document.getElementById("newPatientPhone").value.trim()};try{if(orig&&orig!==reg){const {error}=await supabase.from("patients").update(patientToRow(reg,patient)).eq("reg",orig);if(error)throw error;delete patients[orig];patients[reg]=patient;}else{await savePatientRemote(reg,patient);}}catch(e){alert("Unable to save patient: "+(e.message||"Database error"));return;}bootstrap.Modal.getOrCreateInstance(document.getElementById("patientModal")).hide();document.getElementById("regSearch").value=reg;loadPatient(reg);renderDashboard();});
+document.getElementById("addPatientBtn").addEventListener("click",()=>{if(!isStaff())return;document.getElementById("patientModalTitle").textContent="Add New Patient";document.getElementById("editOriginalReg").value="";document.getElementById("newPatientReg").value="";document.getElementById("newPatientName").value="";document.getElementById("newPatientFather").value="";document.getElementById("newPatientAddress").value="";document.getElementById("newPatientPhone").value="";bootstrap.Modal.getOrCreateInstance(document.getElementById("patientModal")).show();});
+document.getElementById("savePatientBtn").addEventListener("click",async()=>{if(!isStaff())return;const reg=canonicalReg(document.getElementById("newPatientReg").value),name=document.getElementById("newPatientName").value.trim(),orig=document.getElementById("editOriginalReg").value.trim();if(!validReg(reg)||!name){alert("Please enter both Registration Number and Patient Name.");return;}if(!orig&&!findPatient(reg)){/* new record */}else if(!orig&&findPatient(reg)){alert("This Registration Number already exists.");return;}const patient={name,father:document.getElementById("newPatientFather").value.trim(),address:document.getElementById("newPatientAddress").value.trim(),phone:document.getElementById("newPatientPhone").value.trim()};try{if(orig&&orig!==reg){const {error}=await supabase.from("patients").update(patientToRow(reg,patient)).eq("reg",orig);if(error)throw error;delete patients[orig];patients[reg]=patient;}else{await savePatientRemote(reg,patient);}}catch(e){alert("Unable to save patient: "+(e.message||"Database error"));return;}bootstrap.Modal.getOrCreateInstance(document.getElementById("patientModal")).hide();document.getElementById("regSearch").value=reg;loadPatient(reg);renderDashboard();});
 // Read Excel .xlsx locally (ZIP + Office XML); no external upload or parser CDN.
 function canonicalReg(value){
  const s=String(value??"").trim().replace(/\s*\/\s*/g,"/");
@@ -379,7 +388,7 @@ function preparePatientImport(rows,existing){
  return {records,added,duplicate,invalid};
 }
 async function importPatientFile(file){
- if(!isAdmin()||!file)return;
+ if(!isStaff()||!file)return;
  const status=document.getElementById("patientImportStatus"),button=document.getElementById("importPatientsBtn");
  button.disabled=true;status.textContent="Reading file…";status.className="small text-muted mb-2";
  try{
@@ -387,7 +396,7 @@ async function importPatientFile(file){
   const lower=file.name.toLowerCase();
   const rows=lower.endsWith(".xlsx")?await parseXlsx(await file.arrayBuffer()):lower.endsWith(".csv")?parseCSV(await file.text()):null;
   if(!rows)throw Error("Choose an Excel .xlsx or CSV file. Save older .xls files as .xlsx first.");
-  if(!isAdmin())return;
+  if(!isStaff())return;
   const existing=getAllPatients(), result=preparePatientImport(rows,existing);
   if(result.added){
    const payload=Object.entries(result.records).map(([reg,p])=>patientToRow(reg,p));
@@ -400,10 +409,10 @@ async function importPatientFile(file){
  }catch(e){status.className="small text-danger mb-2";status.textContent=e.message||"Import failed. No new data was saved.";}
  finally{button.disabled=false;document.getElementById("patientImportFile").value="";}
 }
-document.getElementById("importPatientsBtn").addEventListener("click",()=>{if(isAdmin())document.getElementById("patientImportFile").click();});
+document.getElementById("importPatientsBtn").addEventListener("click",()=>{if(isStaff())document.getElementById("patientImportFile").click();});
 document.getElementById("patientImportFile").addEventListener("change",e=>importPatientFile(e.target.files?.[0]));
 document.getElementById("patientTemplateBtn").addEventListener("click",()=>{
- if(!isAdmin())return;
+ if(!isStaff())return;
  const url=URL.createObjectURL(new Blob(["Reg No,Name,S/O,Address,Phone No\r\n"],{type:"text/csv;charset=utf-8"}));
  const link=document.createElement("a");link.href=url;link.download="ATF_Patient_Import_Template.csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
@@ -516,8 +525,8 @@ ev('staffLoginForm').addEventListener('submit',async e=>{
     ev('staffLogin').hidden=true;
     ev('staffApp').hidden=false;
     ev('staffBadge').textContent=profile.display_name || (staffRole==='admin'?'Admin':'Nurse');
-    ev('adminPatientActions').hidden=!isAdmin();
-    ev('patientImportStatus').hidden=!isAdmin();
+    ev('adminPatientActions').hidden=!isStaff();
+    ev('patientImportStatus').hidden=!isStaff();
     staffStart();
   } catch(err) {
     await supabase.auth.signOut();
