@@ -7,6 +7,7 @@ const patients = Object.create(null);
 let historyCache = [];
 let supabaseUser = null;
 
+
 function patientFromRow(row) {
   return { name: row.name || "", father: row.father || "", address: row.address || "", phone: row.phone || "" };
 }
@@ -186,23 +187,13 @@ function renderHistory(filterReg=null,reset=false){
      </div>
      ${x.advice?`<details class="visit-card-notes"><summary>Doctor Advised / Clinical Notes</summary><div class="visit-card-value">${esc(x.advice)}</div></details>`:''}
      <div class="visit-card-actions">
-       <button type="button" class="btn btn-sm btn-outline-primary" data-followup-action="edit" data-followup-id="${Number(x.id)}"><i class="bi bi-pencil"></i> Edit</button>
-       <button type="button" class="btn btn-sm btn-outline-danger" data-followup-action="delete" data-followup-id="${Number(x.id)}"><i class="bi bi-trash"></i> Delete</button>
+       <button type="button" class="btn btn-sm btn-outline-primary" onclick="editVisit(${Number(x.id)})"><i class="bi bi-pencil"></i> Edit</button>
+       <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteVisit(${Number(x.id)})"><i class="bi bi-trash"></i> Delete</button>
      </div>
    </article>`;
  }).join(""):'<div class="visit-card-empty">'+(term?"No matching follow-up records":"No follow-up records available")+'</div>';
  document.getElementById("historyScroll").scrollTop=0;
 }
-document.getElementById("followupTable").addEventListener("click", event => {
-  const button = event.target.closest("button[data-followup-action][data-followup-id]");
-  if (!button || !event.currentTarget.contains(button)) return;
-  event.preventDefault();
-  const id = Number(button.getAttribute("data-followup-id"));
-  if (!Number.isSafeInteger(id) || id <= 0) return;
-  if (button.getAttribute("data-followup-action") === "edit") editVisit(id);
-  else if (button.getAttribute("data-followup-action") === "delete") deleteVisit(id);
-});
-
 function openPatientHistory(){
  if(!isStaff())return;
  const reg=document.getElementById("regNo").value;
@@ -267,69 +258,8 @@ document.getElementById("medicineReportApply").addEventListener("click",renderMe
 
 // Events
 document.getElementById("followDate").value=localToday();
-async function searchPatientFromInput(){
-  const input=document.getElementById("regSearch");
-  const reg=canonicalReg(input.value);
-  if(!reg){alert("Please enter a Registration Number.");input.focus();return;}
-  input.value=reg;
-  const button=document.getElementById("getInfo");
-  button.disabled=true;
-  const original=button.innerHTML;
-  button.innerHTML='<span class="spinner-border spinner-border-sm me-1"></span> Searching...';
-  try{
-    if(!isStaff()){
-      const {data:{session},error:sessionError}=await supabase.auth.getSession();
-      if(sessionError)throw sessionError;
-      if(!session){
-        alert("Login session nahi mila. Please Admin/Nurse login dobara karein.");
-        return;
-      }
-      const {data:profile,error:profileError}=await supabase.from("profiles")
-        .select("role,display_name").eq("id",session.user.id).single();
-      if(profileError)throw new Error("Unable to verify staff access: "+profileError.message);
-      if(!profile||!["admin","nurse"].includes(profile.role)){
-        staffRole=null;supabaseUser=null;
-        alert("This account does not have Admin or Nurse access. Please sign in with an authorized account.");
-        return;
-      }
-      supabaseUser=session.user;
-      staffRole=profile.role;
-      document.getElementById("staffLogin").hidden=true;
-      document.getElementById("staffApp").hidden=false;
-      document.getElementById("staffBadge").textContent=profile.display_name||(staffRole==="admin"?"Admin":"Nurse");
-      document.getElementById("adminPatientActions").hidden=false;
-      document.getElementById("patientImportStatus").hidden=false;
-    }
-    // Fetch this patient directly from Supabase by the entered registration number.
-    // Do not rely on the browser's cached patient list for patient lookup.
-    const {data:patientRow,error:patientError}=await supabase
-      .from("patients").select("*").eq("reg",reg).maybeSingle();
-    if(patientError)throw new Error("Database patient search failed: "+patientError.message);
-    if(!patientRow){
-      document.getElementById("patientDetails").style.display="none";
-      alert("Patient not found in database for Registration No.: "+reg);
-      return;
-    }
-    const dbPatient=patientFromRow(patientRow);
-    patients[patientRow.reg]=dbPatient;
-    // Fetch only this patient's follow-up records from the database as well.
-    const {data:visitRows,error:visitError}=await supabase
-      .from("followups").select("*").eq("reg",patientRow.reg)
-      .order("visit_date",{ascending:false});
-    if(visitError)throw new Error("Patient found, but follow-up history could not be fetched: "+visitError.message);
-    historyCache=historyCache.filter(x=>norm(x.reg)!==norm(patientRow.reg))
-      .concat((visitRows||[]).map(visitFromRow));
-    loadPatient(patientRow.reg);
-  }catch(error){
-    console.error("Patient lookup failed:",error);
-    alert("Unable to load patient information: "+(error.message||"Database connection error"));
-  }finally{
-    button.disabled=false;
-    button.innerHTML=original;
-  }
-}
-document.getElementById("getInfo").addEventListener("click",searchPatientFromInput);
-document.getElementById("regSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchPatientFromInput();}});
+document.getElementById("getInfo").addEventListener("click",()=>loadPatient(document.getElementById("regSearch").value));
+document.getElementById("regSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();loadPatient(e.target.value);}});
 document.getElementById("addPatientBtn").addEventListener("click",()=>{if(!isStaff())return;document.getElementById("patientModalTitle").textContent="Add New Patient";document.getElementById("editOriginalReg").value="";document.getElementById("newPatientReg").value="";document.getElementById("newPatientName").value="";document.getElementById("newPatientFather").value="";document.getElementById("newPatientAddress").value="";document.getElementById("newPatientPhone").value="";bootstrap.Modal.getOrCreateInstance(document.getElementById("patientModal")).show();});
 document.getElementById("savePatientBtn").addEventListener("click",async()=>{if(!isStaff())return;const reg=canonicalReg(document.getElementById("newPatientReg").value),name=document.getElementById("newPatientName").value.trim(),orig=document.getElementById("editOriginalReg").value.trim();if(!validReg(reg)||!name){alert("Please enter both Registration Number and Patient Name.");return;}if(!orig&&!findPatient(reg)){/* new record */}else if(!orig&&findPatient(reg)){alert("This Registration Number already exists.");return;}const patient={name,father:document.getElementById("newPatientFather").value.trim(),address:document.getElementById("newPatientAddress").value.trim(),phone:document.getElementById("newPatientPhone").value.trim()};try{if(orig&&orig!==reg){const {error}=await supabase.from("patients").update(patientToRow(reg,patient)).eq("reg",orig);if(error)throw error;delete patients[orig];patients[reg]=patient;}else{await savePatientRemote(reg,patient);}}catch(e){alert("Unable to save patient: "+(e.message||"Database error"));return;}bootstrap.Modal.getOrCreateInstance(document.getElementById("patientModal")).hide();document.getElementById("regSearch").value=reg;loadPatient(reg);renderDashboard();});
 // Read Excel .xlsx locally (ZIP + Office XML); no external upload or parser CDN.
