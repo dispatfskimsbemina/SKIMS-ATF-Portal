@@ -262,17 +262,8 @@ async function searchPatientFromDatabase(){
  const enteredReg=String(document.getElementById("regSearch").value||"").trim();
  const reg=canonicalReg(enteredReg);
  if(!reg){alert("Enter Registration No.");return;}
- if(!isStaff()){
-  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
-  if(sessionError)throw new Error("Unable to verify login session: "+sessionError.message);
-  const session=sessionData?.session;
-  if(!session?.user){alert("Login session nahi mila. Please Admin/Nurse login dobara karein.");return;}
-  const {data:profile,error:profileError}=await supabase.from("profiles").select("role").eq("id",session.user.id).single();
-  if(profileError)throw new Error("Unable to verify Admin/Nurse role: "+profileError.message);
-  if(!["admin","nurse"].includes(profile.role)){alert("Please login as Admin or Nurse first.");return;}
-  supabaseUser=session.user;
-  staffRole=profile.role;
- }
+ // Let Supabase RLS validate the authenticated request. Do not block the
+ // database lookup based on the page's in-memory staffRole/session snapshot.
  const button=document.getElementById("getInfo");
  button.disabled=true;
  try{
