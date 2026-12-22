@@ -284,7 +284,7 @@ async function searchPatientFromInput(){
     // A successful sign-in already establishes the in-memory staff identity.
     // Prefer it during the current page lifetime; only restore from persisted
     // Supabase auth when the page has no staff identity yet.
-    if(!isStaff()||!supabaseUser){
+    if(!isStaff()){
       const {data:{session},error:sessionError}=await supabase.auth.getSession();
       if(sessionError)throw sessionError;
       if(!session){
