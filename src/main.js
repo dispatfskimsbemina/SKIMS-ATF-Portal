@@ -307,10 +307,26 @@ async function searchPatientFromInput(){
       document.getElementById("adminPatientActions").hidden=false;
       document.getElementById("patientImportStatus").hidden=false;
     }
-    await loadRemoteData();
-    const patient=findPatient(reg);
-    if(!patient){document.getElementById("patientDetails").style.display="none";alert("No patient found for Registration No.: "+reg+". Please check the number or add/import the patient.");return;}
-    loadPatient(patient.reg);
+    // Fetch this patient directly from Supabase by the entered registration number.
+    // Do not rely on the browser's cached patient list for patient lookup.
+    const {data:patientRow,error:patientError}=await supabase
+      .from("patients").select("*").eq("reg",reg).maybeSingle();
+    if(patientError)throw new Error("Database patient search failed: "+patientError.message);
+    if(!patientRow){
+      document.getElementById("patientDetails").style.display="none";
+      alert("Patient not found in database for Registration No.: "+reg);
+      return;
+    }
+    const dbPatient=patientFromRow(patientRow);
+    patients[patientRow.reg]=dbPatient;
+    // Fetch only this patient's follow-up records from the database as well.
+    const {data:visitRows,error:visitError}=await supabase
+      .from("followups").select("*").eq("reg",patientRow.reg)
+      .order("visit_date",{ascending:false});
+    if(visitError)throw new Error("Patient found, but follow-up history could not be fetched: "+visitError.message);
+    historyCache=historyCache.filter(x=>norm(x.reg)!==norm(patientRow.reg))
+      .concat((visitRows||[]).map(visitFromRow));
+    loadPatient(patientRow.reg);
   }catch(error){
     console.error("Patient lookup failed:",error);
     alert("Unable to load patient information: "+(error.message||"Database connection error"));
